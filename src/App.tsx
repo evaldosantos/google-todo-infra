@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useGoogleLogin } from '@react-oauth/google'
 import { TaskItem } from './TaskItem'
 import { AddTask } from './AddTask'
+import emptyIcon from './assets/empty-tasks.svg'
 import './index.css'
 
 type TaskList = { id: string; title: string }
@@ -177,7 +178,7 @@ export default function App() {
                 <p>Carregando...</p>
               ) : tasks[l.id].length === 0 ? (
                 <div className="empty-list">
-                  <img src="/empty-tasks.svg" alt="" />
+                  <img src={emptyIcon} alt="" />
                   <p>Nenhuma tarefa por aqui.<br />Adicione a primeira acima!</p>
                 </div>
               ) : (
