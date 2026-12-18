@@ -8,10 +8,18 @@ type Task = { id: string; title: string; status: string }
 
 const json = (r: Response) => r.json()
 
+const SELECTED_KEY = 'selected_lists'
+
+const loadSelected = (): string[] =>
+  JSON.parse(localStorage.getItem(SELECTED_KEY) ?? '[]')
+
+const fetchTasks = (listId: string): Promise<Task[]> =>
+  fetch(`/api/lists/${listId}/tasks`).then(json).then(d => d.items ?? [])
+
 export default function App() {
   const [loggedIn, setLoggedIn] = useState<boolean>()
   const [lists, setLists] = useState<TaskList[]>([])
-  const [selected, setSelected] = useState<string[]>([])           // ids das listas ligadas
+  const [selected, setSelected] = useState<string[]>(loadSelected) // ids das listas ligadas
   const [tasks, setTasks] = useState<Record<string, Task[]>>({})   // tarefas por id de lista
   const [newTitle, setNewTitle] = useState('')
 
@@ -20,10 +28,26 @@ export default function App() {
     fetch('/api/auth/me').then(r => setLoggedIn(r.ok))
   }, [])
 
-  // logado: carrega só os nomes das listas (sem as tarefas)
+  useEffect(() => {
+    localStorage.setItem(SELECTED_KEY, JSON.stringify(selected))
+  }, [selected])
+
   useEffect(() => {
     if (!loggedIn) return
-    fetch('/api/lists').then(json).then(d => setLists(d.items ?? []))
+
+    const load = async () => {
+      const d = await fetch('/api/lists').then(json)
+      const items: TaskList[] = d.items ?? []
+      setLists(items)
+
+      const ids = loadSelected().filter(id => items.some(l => l.id === id))
+      setSelected(ids)
+
+      const results = await Promise.all(ids.map(fetchTasks))
+      setTasks(Object.fromEntries(ids.map((id, i) => [id, results[i]])))
+    }
+
+    load()
   }, [loggedIn])
 
   const login = useGoogleLogin({
@@ -47,8 +71,8 @@ export default function App() {
       return
     }
     setSelected(s => [...s, id])
-    const d = await fetch(`/api/lists/${id}/tasks`).then(json)
-    setTasks(t => ({ ...t, [id]: d.items ?? [] }))
+    const items = await fetchTasks(id)
+    setTasks(t => ({ ...t, [id]: items }))
   }
 
   // cria a lista no Google, adiciona na barra lateral e já liga ela
