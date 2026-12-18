@@ -46,6 +46,22 @@ app.get('/api/lists/:id/tasks', auth, async (req, res) => {
   res.json(r.data)
 })
 
+app.patch('/api/lists/:listId/tasks/:taskId', auth, async (req, res) => {
+  const { title, status, notes } = req.body
+  const data = { title, status, notes } // só aceita esses campos
+
+  if (status === 'needsAction') data.completed = null
+
+  const listId = encodeURIComponent(req.params.listId)
+  const taskId = encodeURIComponent(req.params.taskId)
+  const r = await req.google.request({
+    url: `${TASKS}/lists/${listId}/tasks/${taskId}`,
+    method: 'PATCH',
+    data,
+  })
+  res.json(r.data)
+})
+
 app.post('/api/auth/logout', (req, res) => {
   sessions.delete(req.cookies.sid)
   res.clearCookie('sid')
