@@ -35,8 +35,12 @@ function auth(req, res, next) {
 
 app.get('/api/auth/me', auth, (req, res) => res.json({ ok: true }))
 
-app.get('/api/lists', auth, async (req, res) => {
-  const r = await req.google.request({ url: `${TASKS}/users/@me/lists` })
+app.post('/api/lists', auth, async (req, res) => {
+  const r = await req.google.request({
+    url: `${TASKS}/users/@me/lists`,
+    method: 'POST',
+    data: { title: req.body.title },
+  })
   res.json(r.data)
 })
 
