@@ -3,11 +3,12 @@ import { useGoogleLogin } from '@react-oauth/google'
 
 type TaskList = { id: string; title: string }
 type Task = { id: string; title: string; status: string }
+type ListWithTasks = TaskList & { tasks: Task[] }
 
 export default function App() {
   const [loggedIn, setLoggedIn] = useState<boolean>()
-  const [lists, setLists] = useState<TaskList[]>([])
-  const [tasks, setTasks] = useState<Task[]>([])
+  const [lists, setLists] = useState<ListWithTasks[]>([])
+
 
   useEffect(() => {
     fetch('/api/auth/me').then(r => setLoggedIn(r.ok))
@@ -15,9 +16,21 @@ export default function App() {
 
   useEffect(() => {
     if (!loggedIn) return
-    fetch('/api/lists')
-      .then(r => r.json())
-      .then(d => setLists(d.items ?? []))
+
+    const load = async () => {
+      const { items = [] } = await fetch('/api/lists').then(r => r.json())
+
+      const withTasks = await Promise.all(
+        items.map(async (list: TaskList) => {
+          const d = await fetch(`/api/lists/${list.id}/tasks`).then(r => r.json())
+          return { ...list, tasks: d.items ?? [] }
+        })
+      )
+
+      setLists(withTasks)
+    }
+
+    load()
   }, [loggedIn])
 
   const login = useGoogleLogin({
@@ -34,16 +47,10 @@ export default function App() {
     onError: () => console.log('Login falhou'),
   })
 
-  const openList = async (id: string) => {
-    const d = await fetch(`/api/lists/${id}/tasks`).then(r => r.json())
-    setTasks(d.items ?? [])
-  }
-
   const logout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' })
     setLoggedIn(false)
     setLists([])
-    setTasks([])
   }
 
   if (loggedIn === undefined) return <p>Carregando...</p>
@@ -52,15 +59,16 @@ export default function App() {
   return (
     <div>
       <button onClick={logout}>Sair</button>
-      <h2>Minhas listas</h2>
-      {lists.map(l => (
-        <button key={l.id} onClick={() => openList(l.id)}>{l.title}</button>
+      {lists.map(list => (
+        <section key={list.id}>
+          <h2>{list.title}</h2>
+          <ul>
+            {list.tasks.map(t => (
+              <li key={t.id}>{t.status === 'completed' ? '✅' : '⬜'} {t.title}</li>
+            ))}
+          </ul>
+        </section>
       ))}
-      <ul>
-        {tasks.map(t => (
-          <li key={t.id}>{t.status === 'completed' ? '✅' : '⬜'} {t.title}</li>
-        ))}
-      </ul>
     </div>
   )
 }
