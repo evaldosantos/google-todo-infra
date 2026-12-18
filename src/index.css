@@ -40,7 +40,6 @@ body {
   cursor: pointer;
 }
 
-.sidebar .inline-form { margin-top: 16px; }
 
 /* ===== colunas ===== */
 .board {
@@ -103,29 +102,7 @@ body {
   margin-inline: auto;
 }
 
-/* formulário de uma linha (nova lista e nova tarefa usam o mesmo) */
-.inline-form {
-  display: flex;
-  gap: 6px;
-}
-
-.inline-form input {
-  flex: 1;
-  min-width: 0;
-  padding: 8px 10px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  font: inherit;
-  background: #fff;
-}
-
-.inline-form input:focus {
-  outline: none;
-  border-color: #0f766e;
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.2);
-}
-
-/* botão padrão do app (usado no + e no Sair) */
+/* ===== botões ===== */
 .btn {
   padding: 8px 14px;
   border: none;
@@ -139,20 +116,70 @@ body {
 .btn:hover { background: #115e59; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 
-/* variação quadrada para o + */
-.btn-icon {
-  width: 38px;
+/* variação clara (Cancelar, Sair, adicionar tarefa) */
+.btn-secondary {
+  background: #e0f2f1;
+  color: #0f766e;
+}
+
+.btn-secondary:hover { background: #ccebe8; }
+
+/* ocupa a largura toda */
+.btn-block { width: 100%; }
+
+.sidebar .add-list { margin-top: 16px; }
+.column .add-task { margin-bottom: 12px; }
+
+/* Sair fica no rodapé da sidebar */
+.logout { margin-top: auto; }
+
+/* ===== modal ===== */
+.modal {
+  width: min(400px, 90vw);
   padding: 0;
-  font-size: 1.2rem;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
 }
 
-/* Sair: ocupa a largura e fica no rodapé da sidebar */
-.logout {
-  width: 100%;
-  margin-top: auto;
+.modal::backdrop {
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(2px);
 }
 
-.column .inline-form { margin-bottom: 12px; }
+.modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+
+.modal h3 { margin: 0; }
+
+.modal input {
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.modal input:focus {
+  outline: none;
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.2);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.modal-error {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 0.9rem;
+}
 
 /* estado vazio */
 .empty-list {

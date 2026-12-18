@@ -1,7 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { useGoogleLogin } from '@react-oauth/google'
 import { TaskItem } from './TaskItem'
-import { AddTask } from './AddTask'
+import { PromptModal } from './PromptModal'
 import emptyIcon from './assets/empty-tasks.svg'
 import './index.css'
 
@@ -9,6 +9,8 @@ type TaskList = { id: string; title: string }
 type Task = { id: string; title: string; status: string }
 
 const json = (r: Response) => r.json()
+
+type ModalState = { kind: 'list' } | { kind: 'task'; listId: string } | null
 
 const SELECTED_KEY = 'selected_lists'
 
@@ -23,7 +25,7 @@ export default function App() {
   const [lists, setLists] = useState<TaskList[]>([])
   const [selected, setSelected] = useState<string[]>(loadSelected) // ids das listas ligadas
   const [tasks, setTasks] = useState<Record<string, Task[]>>({})   // tarefas por id de lista
-  const [newTitle, setNewTitle] = useState('')
+  const [modal, setModal] = useState<ModalState>(null)
 
   // no reload: pergunta para a API se já existe sessão
   useEffect(() => {
@@ -78,19 +80,17 @@ export default function App() {
   }
 
   // cria a lista no Google, adiciona na barra lateral e já liga ela
-  const addList = async (e: FormEvent) => {
-    e.preventDefault()
-    const title = newTitle.trim()
-    if (!title) return
-
-    const list: TaskList = await fetch('/api/lists', {
+  // (se der erro, o throw faz o modal continuar aberto mostrando a mensagem)
+  const addList = async (title: string) => {
+    const r = await fetch('/api/lists', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title }),
-    }).then(json)
+    })
+    if (!r.ok) throw new Error('Falha ao criar lista')
+    const list: TaskList = await r.json()
 
     setLists(l => [...l, list])
-    setNewTitle('')
     toggleList(list.id)
   }
 
@@ -110,13 +110,14 @@ export default function App() {
     if (!r.ok) setTasks(previous)
   }
 
+  // cria a tarefa no Google e coloca no topo da coluna
   const addTask = async (listId: string, title: string) => {
     const r = await fetch(`/api/lists/${listId}/tasks`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title }),
     })
-    if (!r.ok) return
+    if (!r.ok) throw new Error('Falha ao criar tarefa')
     const task: Task = await r.json()
     setTasks(t => ({ ...t, [listId]: [task, ...(t[listId] ?? [])] }))
   }
@@ -149,16 +150,16 @@ export default function App() {
           </label>
         ))}
 
-        <form className="inline-form" onSubmit={addList}>
-          <input
-            value={newTitle}
-            onChange={e => setNewTitle(e.target.value)}
-            placeholder="Nova lista"
-          />
-          <button type="submit" className="btn btn-icon">+</button>
-        </form>
+        <button
+          className="btn btn-block add-list"
+          onClick={() => setModal({ kind: 'list' })}
+        >
+          + Adicionar nova lista
+        </button>
 
-        <button onClick={logout} className="btn logout">Sair</button>
+        <button onClick={logout} className="btn btn-secondary btn-block logout">
+          Sair
+        </button>
       </aside>
 
       {/* colunas lado a lado: só as listas ligadas */}
@@ -172,7 +173,12 @@ export default function App() {
           .map(l => (
             <section key={l.id} className="column">
               <h2>{l.title}</h2>
-              <AddTask onAdd={title => addTask(l.id, title)} />
+              <button
+                className="btn btn-secondary btn-block add-task"
+                onClick={() => setModal({ kind: 'task', listId: l.id })}
+              >
+                + Adicionar nova tarefa
+              </button>
 
               {!tasks[l.id] ? (
                 <p>Carregando...</p>
@@ -195,6 +201,16 @@ export default function App() {
             </section>
           ))}
       </main>
+
+      <PromptModal
+        open={modal !== null}
+        title={modal?.kind === 'task' ? 'Nova tarefa' : 'Nova lista'}
+        placeholder={modal?.kind === 'task' ? 'O que precisa ser feito?' : 'Nome da lista'}
+        onClose={() => setModal(null)}
+        onSubmit={value =>
+          modal?.kind === 'task' ? addTask(modal.listId, value) : addList(value)
+        }
+      />
     </div>
   )
 }
