@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useGoogleLogin } from '@react-oauth/google'
 import { TaskItem } from './TaskItem'
+import { AddTask } from './AddTask'
 import './index.css'
 
 type TaskList = { id: string; title: string }
@@ -108,6 +109,17 @@ export default function App() {
     if (!r.ok) setTasks(previous)
   }
 
+  const addTask = async (listId: string, title: string) => {
+    const r = await fetch(`/api/lists/${listId}/tasks`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title }),
+    })
+    if (!r.ok) return
+    const task: Task = await r.json()
+    setTasks(t => ({ ...t, [listId]: [task, ...(t[listId] ?? [])] }))
+  }
+
   const logout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' })
     setLoggedIn(false)
@@ -136,16 +148,16 @@ export default function App() {
           </label>
         ))}
 
-        <form onSubmit={addList}>
+        <form className="inline-form" onSubmit={addList}>
           <input
             value={newTitle}
             onChange={e => setNewTitle(e.target.value)}
             placeholder="Nova lista"
           />
-          <button type="submit">+</button>
+          <button type="submit" className="btn btn-icon">+</button>
         </form>
 
-        <button onClick={logout} style={{ marginTop: 24 }}>Sair</button>
+        <button onClick={logout} className="btn logout">Sair</button>
       </aside>
 
       {/* colunas lado a lado: só as listas ligadas */}
@@ -159,8 +171,15 @@ export default function App() {
           .map(l => (
             <section key={l.id} className="column">
               <h2>{l.title}</h2>
+              <AddTask onAdd={title => addTask(l.id, title)} />
+
               {!tasks[l.id] ? (
                 <p>Carregando...</p>
+              ) : tasks[l.id].length === 0 ? (
+                <div className="empty-list">
+                  <img src="/empty-tasks.svg" alt="" />
+                  <p>Nenhuma tarefa por aqui.<br />Adicione a primeira acima!</p>
+                </div>
               ) : (
                 <ul>
                   {tasks[l.id].map(t => (
