@@ -44,6 +44,11 @@ app.post('/api/lists', auth, async (req, res) => {
   res.json(r.data)
 })
 
+app.get('/api/lists', auth, async (req, res) => {
+  const r = await req.google.request({ url: `${TASKS}/users/@me/lists` })
+  res.json(r.data)
+})
+
 app.get('/api/lists/:id/tasks', auth, async (req, res) => {
   const id = encodeURIComponent(req.params.id)
   const r = await req.google.request({ url: `${TASKS}/lists/${id}/tasks` })
