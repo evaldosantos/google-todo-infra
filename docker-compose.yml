@@ -1,0 +1,14 @@
+services:
+  api:
+    build: ./api
+    env_file: .env
+
+  web:
+    build:
+      context: ./web
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
