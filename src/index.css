@@ -246,3 +246,73 @@ body {
   background: #f8f9fa;
   box-shadow: 0 1px 3px rgba(60, 64, 67, 0.3);
 }
+
+/* ===== cabeçalho do card + menu de três pontos ===== */
+.column-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* título à esquerda, menu à direita */
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.column-header h2 { margin: 0; }
+
+.menu { position: relative; }
+
+.menu-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: #6b7280;
+  cursor: pointer;
+}
+
+.menu-btn:hover,
+.menu-btn[aria-expanded='true'] { background: #f3f4f6; }
+
+.menu-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 10;
+  min-width: 160px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.menu-item {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-item:hover { background: #f3f4f6; }
+.menu-item.danger { color: #b91c1c; }
+.menu-item.danger:hover { background: #fef2f2; }
+
+/* ===== botão de ação destrutiva ===== */
+.btn-danger { background: #b91c1c; }
+.btn-danger:hover { background: #991b1b; }
+
+/* corpo do modal de confirmação (mesmo espaçamento do form do PromptModal) */
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+
+.modal-body p { margin: 0; color: #4b5563; }
