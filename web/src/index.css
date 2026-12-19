@@ -1,0 +1,318 @@
+/* ===== base ===== */
+* { box-sizing: border-box; }
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  color: #1f2937;
+  /* background: troque o gradiente por uma imagem se quiser:
+     background: url('/bg.jpg') center / cover no-repeat fixed;
+     (coloque o arquivo em public/bg.jpg) */
+  background: linear-gradient(135deg, #0f766e 0%, #1e3a8a 100%) fixed;
+}
+
+/* ===== layout: sidebar fixa + área de colunas ===== */
+.app {
+  display: flex;
+  height: 100vh;      /* ocupa a tela toda; cada área rola por dentro */
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column; /* permite empurrar o Sair para o rodapé */
+  width: 260px;
+  flex-shrink: 0;     /* nunca encolhe */
+  padding: 20px;
+  overflow-y: auto;   /* se tiver muitas listas, rola só a sidebar */
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+}
+
+.sidebar label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+
+/* ===== colunas ===== */
+.board {
+  --gap: 16px;
+  flex: 1;
+  display: flex;
+  gap: var(--gap);
+  padding: 20px;
+  overflow-x: auto;   /* passou de 4 colunas: scroll horizontal */
+  align-items: flex-start;
+}
+
+.column {
+  /* cresce para dividir o espaço igualmente (1 = tela toda, 2 = metade...) */
+  flex: 1 1 0;
+  /* ...mas nunca fica menor que 1/4 da área. A 5ª coluna gera scroll */
+  min-width: calc((100% - 3 * var(--gap)) / 4);
+  max-height: 100%;
+  overflow-y: auto;   /* lista grande rola dentro da própria coluna */
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.column h2 {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+
+.column ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.column li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.column li input:not([type='checkbox']) {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font: inherit;
+}
+
+.empty {
+  color: white;
+  font-size: 1.1rem;
+}
+
+/* uma coluna só: mesma largura de quando tem duas, centralizada */
+.column:only-child {
+  flex: 0 1 calc((100% - var(--gap)) / 2);
+  margin-inline: auto;
+}
+
+/* ===== botões ===== */
+.btn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  background: #0f766e;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn:hover { background: #115e59; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+/* variação clara (Cancelar, Sair, adicionar tarefa) */
+.btn-secondary {
+  background: #e0f2f1;
+  color: #0f766e;
+}
+
+.btn-secondary:hover { background: #ccebe8; }
+
+/* ocupa a largura toda */
+.btn-block { width: 100%; }
+
+.sidebar .add-list { margin-top: 16px; }
+.column .add-task { margin-bottom: 12px; }
+
+/* Sair fica no rodapé da sidebar */
+.logout { margin-top: auto; }
+
+/* ===== modal ===== */
+.modal {
+  width: min(400px, 90vw);
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+.modal::backdrop {
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(2px);
+}
+
+.modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+
+.modal h3 { margin: 0; }
+
+.modal input {
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.modal input:focus {
+  outline: none;
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.2);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.modal-error {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 0.9rem;
+}
+
+/* estado vazio */
+.empty-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 0;
+  color: #6b7280;
+  text-align: center;
+}
+
+.empty-list img { width: 96px; opacity: 0.9; }
+
+/* ===== tela de login ===== */
+.login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  padding: 20px;
+}
+
+.login-card {
+  width: min(380px, 100%);
+  padding: 40px 32px;
+  border-radius: 16px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+.login-card h1 {
+  margin: 0 0 8px;
+  font-size: 2rem;
+  color: #0f766e;
+}
+
+.login-card p {
+  margin: 0 0 28px;
+  color: #6b7280;
+}
+
+/* botão no padrão visual do Google: fundo branco, borda cinza, logo colorido */
+.google-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 16px;
+  border: 1px solid #dadce0;
+  border-radius: 8px;
+  background: #fff;
+  color: #3c4043;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.google-btn:hover {
+  background: #f8f9fa;
+  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.3);
+}
+
+/* ===== cabeçalho do card + menu de três pontos ===== */
+.column-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* título à esquerda, menu à direita */
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.column-header h2 { margin: 0; }
+
+.menu { position: relative; }
+
+.menu-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: #6b7280;
+  cursor: pointer;
+}
+
+.menu-btn:hover,
+.menu-btn[aria-expanded='true'] { background: #f3f4f6; }
+
+.menu-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 10;
+  min-width: 160px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.menu-item {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-item:hover { background: #f3f4f6; }
+.menu-item.danger { color: #b91c1c; }
+.menu-item.danger:hover { background: #fef2f2; }
+
+/* ===== botão de ação destrutiva ===== */
+.btn-danger { background: #b91c1c; }
+.btn-danger:hover { background: #991b1b; }
+
+/* corpo do modal de confirmação (mesmo espaçamento do form do PromptModal) */
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+
+.modal-body p { margin: 0; color: #4b5563; }
